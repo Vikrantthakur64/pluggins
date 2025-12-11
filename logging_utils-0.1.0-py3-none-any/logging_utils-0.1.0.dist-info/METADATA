@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: logging_utils
+Version: 0.1.0
+Summary: Universal logger supporting file, console, and multiple databases.
+Author: Your Name
+Requires-Python: >=3.7
+Requires-Dist: pymongo
+Requires-Dist: psycopg2-binary
+Requires-Dist: neo4j
+Requires-Dist: snowflake-connector-python
+Dynamic: requires-python

@@ -1,0 +1,170 @@
+Metadata-Version: 2.4
+Name: frontend_api
+Version: 0.1.2
+Summary: A FastAPI-based interface between frontend and LLM with validation and error handling.
+Author: 64 Squares
+Author-email: 64 Squares <your.email@example.com>
+License: MIT
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+Requires-Dist: fastapi>=0.100.0
+Requires-Dist: uvicorn[standard]>=0.22.0
+Requires-Dist: pydantic>=2.0.0
+Requires-Dist: chromadb
+Requires-Dist: psycopg2-binary
+Requires-Dist: pymongo
+Requires-Dist: snowflake-connector-python
+Requires-Dist: neo4j
+Requires-Dist: openai
+Requires-Dist: python-dotenv
+Dynamic: author
+Dynamic: requires-python
+
+Frontend ↔️ LLM Bridge API
+
+This project implements a simple, modular, and extendable FastAPI application that allows your frontend to seamlessly communicate with a Language Model (LLM) or backend logic. It’s designed for developers building intelligent applications that rely on user input and LLM-generated responses.
+
+What is This?
+This API acts as a middleware layer between your frontend app and the logic that answers queries (an LLM, a rules engine, or any custom backend). It supports multiple types of interactions:
+
+Asking questions
+Adding extra context
+Updating or deleting stored information
+Checking system status
+Everything is wrapped in a clean, validated, error-handled interface using FastAPI + Pydantic.
+
+Key Features
+Ask the LLM with /ask
+Add contextual info with /add-info
+System health check via /status
+Update previously stored data with /update-info
+Delete specific records via /delete-info
+Patch (partially update) existing info with /patch-info
+Robust validation, error handling, and CORS support
+Designed to work with any custom LLM handler (OpenAI, local model, etc.)
+
+⚙️ Installation
+Make sure you have Python 3.7 or higher installed.
+
+Install dependencies:
+
+pip install fastapi uvicorn pydantic
+How to Run
+Create a file like test_frontend.py:
+
+from frontend_api.frontend.frontend_api import FrontendUtilsAPI
+
+def dummy_llm_handler(query, metadata):
+    return f"Answer to: {query}"
+
+def dummy_info_handler(context, metadata):
+    return f"Stored info: {context}"
+
+api = FrontendUtilsAPI(dummy_llm_handler, dummy_info_handler)
+app = api.get_app()
+Then run the API using:
+
+uvicorn test_frontend:app --reload
+Visit http://127.0.0.1:8000/docs to access the Swagger UI and test endpoints.
+
+API Reference
+🔹 1. POST /ask
+Used to ask a question and get a response from the backend.
+
+Request:
+
+{
+  "query": "What is FastAPI?",
+  "metadata": {
+    "user": "test"
+  }
+}
+Response:
+
+{
+  "response": "Answer to: What is FastAPI?"
+}
+🔹 2. POST /add-info
+Used to store additional context or knowledge that the LLM can use later.
+
+Request:
+
+{
+  "context": "FastAPI is a Python web framework.",
+  "metadata": {
+    "source": "Wikipedia"
+  }
+}
+Response:
+
+{
+  "response": "Stored info: FastAPI is a Python web framework."
+}
+🔹 3. GET /status
+A simple endpoint to verify that the API is running.
+
+Response:
+
+{
+  "status": "API is running"
+}
+🔹 4. PUT /update-info
+Replaces existing context with new updated information.
+
+Request:
+
+{
+  "context": "Updated definition of FastAPI.",
+  "metadata": {}
+}
+Response:
+
+{
+  "response": "Info updated: Updated definition of FastAPI."
+}
+🔹 5. DELETE /delete-info
+Deletes a stored record based on a query string.
+
+Usage:
+
+DELETE /delete-info?query=fastapi
+Response:
+
+{
+  "message": "Deleted info related to query: fastapi"
+}
+🔹 6. PATCH /patch-info
+Performs a partial update to existing information.
+
+Request:
+
+{
+  "context": "Additional details added to context.",
+  "metadata": {}
+}
+Response:
+
+{
+  "response": "Patched info: Additional details added to context."
+}
+How It Works
+You define your own logic inside: - llm_handler(query, metadata): How to generate an answer. - info_handler(context, metadata): What to do with stored info.
+
+This allows you to plug in OpenAI, Claude, local models, or a database without modifying the core API.
+
+CORS Support
+The app includes full CORS support so it works seamlessly with your frontend running on another domain or port.
+
+Error Handling
+All endpoints are protected with:
+
+422 for validation errors
+400 for client mistakes like empty input
+500 for unexpected server issues
+License
+MIT License — feel free to reuse and extend.
+
+Happy Building!

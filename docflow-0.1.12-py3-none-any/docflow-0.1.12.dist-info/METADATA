@@ -1,0 +1,399 @@
+Metadata-Version: 2.4
+Name: docflow
+Version: 0.1.12
+Summary: Universal AI Studio package for building AI agents and tools using document pipelines, embeddings, memory, vector stores, and file utilities.
+Author: 64-SQUARES LLC
+License: MIT
+Classifier: Programming Language :: Python :: 3
+Classifier: Operating System :: OS Independent
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: openai
+Requires-Dist: cohere
+Requires-Dist: google-generativeai
+Requires-Dist: Pillow
+Requires-Dist: requests
+Requires-Dist: tiktoken
+Requires-Dist: python-dotenv
+Requires-Dist: nltk
+Requires-Dist: langdetect
+Requires-Dist: beautifulsoup4
+Requires-Dist: PyPDF2
+Requires-Dist: python-docx
+Requires-Dist: pymongo
+Requires-Dist: mysql-connector-python
+Requires-Dist: psycopg2
+Requires-Dist: snowflake-connector-python
+Requires-Dist: faiss-cpu
+Requires-Dist: chromadb
+Requires-Dist: numpy
+Requires-Dist: sentence-transformers
+Requires-Dist: pydantic
+Requires-Dist: neo4j
+Requires-Dist: boto3
+Requires-Dist: python-magic-bin==0.4.14
+Requires-Dist: pytesseract
+Requires-Dist: google-cloud-storage
+Requires-Dist: azure-storage-blob
+Requires-Dist: pandas
+Requires-Dist: pyyaml
+Requires-Dist: tenacity
+Requires-Dist: httpx
+Requires-Dist: langchain
+Requires-Dist: langchain-community
+
+# AI-Packages
+# Docchain
+
+## Document ingestion and preprocessing
+ 
+## Table of Contents
+
+1. [Overview]
+2. [Scope]
+3. [Features]
+4. [Technologies]
+5. [Dependencies]
+6. [Installation]
+7. [Steps]
+8. [API Reference]
+ 
+---
+ 
+## 1. Overview
+
+This AI-powered toolkit provides an end-to-end pipeline to read, clean, chunk, embed, and store documents using a modular architecture. It   supports multiple file formats (.txt, .pdf, .docx) and backend systems (e.g., PostgreSQL, MongoDB Atlas, SQLite, ChromaDB, Snowflake, Neo4j) for vector storage. Each package is designed to be independently usable or composable within broader NLP and RAG workflows.
+This repository provides a complete solution for document ingestion, preprocessing, embedding, and storage, forming the foundation for AI applications like semantic search and Retrieval-Augmented Generation (RAG). It includes five small Python packages that work together step by step. First, the file_utils package helps upload and read files. Then, text_cleaning_utils cleans the text by removing HTML, emojis, special characters, and stopwords. After that, the document_pipeline puts everything together — it reads the file, cleans and splits the text into smaller chunks, creates embeddings using embedding_utils, and finally saves them using vector_store. The solution is divided into five independent yet composable Python packages each responsible for a key stage in the pipeline :
+ 
+- **file_utils**
+
+  - file uploads and organization (local or cloud).
+  - Uploads files, reads content from .txt, .pdf, and .docx.
+  - Supported Sources: Local file system, AWS S3, GCP, Azure.
+ 
+- **text_cleaning_utils**
+
+  - text_cleaning_utils cleans and prepares raw text data.
+  - It removes HTML, emojis, accents, stopwords, and normalizes text using configurable steps.
+ 
+- **embedding_utils**
+
+  -  Converts text chunks into vector embeddings.  
+ 
+- **vector_utils**
+
+  - Stores text embeddings in various vector databases.
+  - It  Stores and retrieves embeddings using the appropriate format for each backend.
+ 
+- **document_pipeline**
+
+  - It orchestrates the full document-to-vector process.
+  - Reads files
+  - Cleans text using text_cleaning_utils
+  - Chunks the text
+  - Generates embeddings
+  - Stores results using vector_store
+ 
+ 
+## 2.Scope
+
+   This repository is designed to provide a modular and extensible framework for document processing pipelines — from raw file ingestion to embedding storage — supporting both standalone execution and integration into larger AI or RAG systems.
+ 
+   Below is a detailed scope of each package:
+ 
+   - 1.**file_utils** :
+
+    - Purpose: To handle document ingestion, metadata extraction, and validation across both local and cloud-based sources.
+    - Scope: Supports uploading, organizing, and reading files from Local file systems, AWS S3, Google Cloud Storage (GCP), Azure Blob Storage.
+    - Extracts text from .txt, .pdf, .docx formats.
+    - Generates unique filenames and folder structures for organized processing.
+    - Can validate file types and ensure file readability.
+    - Limitations:
+      - Only supports a limited set of file formats (.txt, .pdf, .docx).
+      - Doesn’t include OCR for scanned PDFs or image-based documents.
+ 
+   - 2.**TextCleaning**
+
+    - Purpose: To standardize, sanitize, and normalize raw natural language text before it is embedded or processed further.
+    - Scope: Applies configurable transformations such as Lowercasing text, Removing punctuation, numbers, emojis, and HTML tags, Stripping
+      accents and diacritics, Removing stopwords, Language detection and basic filtering. Functions are composable and can be integrated into any preprocessing pipeline.
+    - Limitations:
+        - Primarily rule-based; does not use advanced NLP (e.g., lemmatization or language-specific models).
+        - Not language-specific — assumes general text cleaning without deep linguistic analysis.
+ 
+   - 3.**Embedding_utils**
+
+    - Purpose : To generate high-quality vector embeddings from cleaned text chunks using OpenAI’s embedding models.
+    - Provides a clean abstraction over OpenAI’s embedding API.
+    - Can be used independently to embed text outside of document pipeline.
+    - Limitations:
+     - Currently limited to OpenAI models — doesn’t support HuggingFace or local models.
+ 
+   - 4.**vectorutils**
+
+    - Purpose: To store, retrieve, and manage vector embeddings across a variety of database systems enabling fast similarity search or
+      integration with RAG systems.
+    - Backend-agnostic design supports ChromaDB, PostgreSQL, MongoDB Atlas, SQLite, Snowflake, Neo4j.
+    - Limitations :
+      - Retrieval interfaces may vary depending on backend not all support vector search natively.
+      - Querying is currently limited to placeholders in some backends (e.g., MongoDB Atlas uses basic lookup).
+ 
+   - 5.**Document_pipeline**
+
+    - Purpose: To act as the orchestration layer, chaining together the ingestion, cleaning, chunking, embedding, and storage stages into a
+      single pipeline
+    - Supports both programmatic usage and single-function helpers (e.g., process_file()).
+    - Supports SQLite, MongoDB, PostgreSQL, MySQL, and Snowflake for saving embeddings.
+    - Limitations:
+      - Assumes well-structured text input (i.e., no complex markup or noisy OCR output).
+      - Embedding is synchronous and assumes OpenAI API availability.
+      - Not designed for real-time streaming ingestion.
+
+
+## 3.Features
+
+   - **File Handling**
+
+    - Source: file_handler.py
+      The UniversalFileHandler class provides a universal API to manage files across local and cloud storage systems.
+
+    - Local File Upload/Download:
+
+      Uploads files to a default or specified directory with versioning
+      → upload_file, upload_files, _upload_to_local
+      Reads different formats using MIME type detection
+      (e.g., .txt, .json, .csv, .docx, .pdf)
+      → read_file, read_files
+      Writes content in .txt, .json, or .csv format
+      → write_file, write_files
+
+    - Cloud File Handling:
+
+      Supports upload/download to:
+      AWS S3
+      → _upload_to_aws, _download_from_aws
+      Google Cloud Storage
+      → _upload_to_gcp, _download_from_gcp
+      Azure Blob Storage
+      → _upload_to_azure, _download_from_azure
+      Uses cloud-specific credentials with validation via CloudConnectionValidator
+
+    - Validation:
+
+      Validate file type, size, and presence
+      → validate_file, validate_files
+
+
+   - **Text Cleaning**
+
+    - Source: cleaner.py
+      The TextCleaner class implements a configurable and extensible cleaning pipeline for raw text.
+
+    - Configurable Steps (applied in order):
+      remove_html_tags — Strips HTML using BeautifulSoup
+      remove_emojis — Removes Unicode emojis using regex
+      remove_accents — Normalizes accented characters using unicodedata
+      to_lower — Converts to lowercase
+      normalize_whitespace — Normalizes whitespace
+      remove_punctuation — Removes punctuation using string.punctuation
+      remove_special_chars — Removes non-alphanumeric characters
+      remove_stopwords — Removes stopwords using NLTK
+
+    - Language Detection:
+      Uses langdetect.detect()→ detect_language(text)
+
+    - Batch Processing:
+      Clean a list of texts → clean_texts(texts)
+      Clean a single text → clean_single(text)
+
+
+   - **Embedding**
+
+    - Source: embeddings.py
+      The Embedder class provides dynamic embedding generation based on the provider and modality.
+
+    - Supported Providers:
+      OpenAI — Text only
+      Cohere — Text, Image, Multimodal
+      Gemini — Text only
+
+    - Text Embedding:
+      Batching with retry logic→ embed_texts(), _embed_texts_openai, _embed_texts_cohere, _embed_texts_gemini
+
+    - Image Embedding:
+      Available for Cohere only→ embed_images(), _embed_images_cohere()
+
+    - Multimodal Embedding (Text + Image):
+      Available for Cohere only→ embed_multimodal(), _embed_multimodal_cohere()
+
+    - Token-based batching using tiktoken→ _token_based_batches()
+
+    - Environment-based loading via .env keys→ from_env(), config_loader()
+
+
+   - **Vector Store Integration**
+
+    - Source: vector.py
+      Supports storing and querying embeddings from various vector databases.
+
+    - Databases Supported:
+      Chroma → via chromadb.Client()
+      PostgreSQL → via psycopg2
+      MongoDB (Atlas or Local) → via pymongo
+      Snowflake → via snowflake.connector
+      Neo4j → via GraphDatabase
+    - Functions:
+      generate_embedding(text) — Generates embeddings using OpenAI
+      _index_file(file_path) — Reads and indexes file content
+      _index() — Writes documents and embeddings to the database
+      _delete_file(file_id) — Deletes documents from the database
+      query(query_text, top_k=3) — Returns top matching documents (MongoDB implemented)
+
+
+   - **document pipeline**
+
+    - Source: document_pipeline.py:
+      Provides an end-to-end pipeline for ingestion: read → clean → chunk → embed → store.
+
+    - Pipeline Stages:
+      read_file() — Extracts text from .txt, .pdf, or .docx
+      clean_text() — Removes extra whitespaces
+      chunk_text() — Splits text into token-limited sentences
+      embed_text() — Generates embedding using OpenAI
+      save() — Stores results into a vector store
+
+    - Supported Vector Stores:
+      SQLite
+      PostgreSQL
+      MongoDB
+      MySQL
+      Snowflake
+    - Extensibility:
+      New vector store backends can be added via the VectorStore protocol
+      Execution:
+      Use process_file(file_path, vector_store)
+      Defaults to SQLite if no vector store is provided 
+
+
+## 4.Technologies 
+
+   - **Python** (programming language)
+   - **google-cloud-storage** (access GCP buckets for file storage)
+   - **azure-storage-blob**	(manage files on Azure Blob Storage)
+   - **openai**	(text embeddings via OpenAI API)
+   - **cohere**	(text/image embeddings via Cohere API)
+   - **chromadb** (lightweight local vector DB)
+   - **neo4j** (Neo4j graph DB connector for vector relations)
+   - **pymongo** (MongoDB connector)
+   - **mysql-connector-python** (MySQL connector)
+   - **snowflake-connector-python**	(Snowflake cloud DB connector)
+
+
+## 5. Dependencies 
+
+   - **psycopg2-binary** (PostgreSQL connector)
+   - **google-generativeai** (text embeddings via Gemini API)
+   - **requests** (download files/images from URLs)
+   - **base64** (encode image bytes for APIs)
+   - **time** (retry logic with delay)
+   - **pathlib** (safe, cross-platform file paths)
+   - **tiktoken** (token counting for OpenAI batching)
+   - **boto3** (upload/download files to/from AWS S3)
+   - **os, uuid, json, re, logging** (file ops, IDs, JSON, regex, logging)
+   - **dotenv (python-dotenv)**	(load env vars from .env file)
+   - **typing** (type hints: List, Dict, Protocol, etc.)
+   - **pydantic** (config and schema validation)
+   - **magic (python-magic)** (file MIME type detection)
+   - **pandas**	(CSV read/write, data manipulation)
+   - **PyYAML(yaml)** (YAML file parsing)
+   - **python-docx (docx)**	(extract text from DOCX files)
+   - **PyPDF2**	(extract text from PDF files)
+   - **Pillow (PIL)** (image pro**cessing for OCR and embeddings)
+   - **pytesseract** (OCR: extract text from images)
+   - **beautifulsoup4**	(remove HTML tags via HTML parsing)
+   - **langdetect**	(detect language of text inputs)
+   - **nltk** (text cleaning: stopwords, tokenization)
+ 
+
+## 6.Installation
+
+### Prerequisites
+   - Python: version >=3.8 recommended
+   - pip: Python package installer
+
+### Install dependencies
+   ```
+      bash
+      pip install -r requirements.txt
+   ```
+### .env file should contain relevant API keys and DB configs
+
+### Install wheel file
+   ```
+      pip install path/docchain-0.1.0-py3-none-any.whl
+      or
+      python -m pip install path/docchain-0.1.0-py3-none-any.whl (use this command if wheel not installed using pip only)
+      pip show package name (for checking the version of the package)
+      
+   ```
+
+## 7.Steps
+
+1. **Clone the repository (if applicable) or Prepare Your Package Director**
+```bash
+git clone https://github.com/package_repo.git
+```
+2. **Navigate to the package directory:**
+```bash
+cd <your-repo-root-directory>
+```
+3. **If your package is in a local directory (no Git needed), skip this**
+```bash 
+git clone https://github.com/your-org/docchain.git
+cd docchain
+```
+4. **Install all dependencies for all packages**
+```bash
+pip install -r requirements.txt
+```
+5. **Create a .env file for secrets and credentials**
+
+6. **Organize Your File Structure:**
+   - Organize your Python files like this:
+
+your_project_root/
+├── docchain/                         # Main package directory
+│   ├── __init__.py
+│   ├── file_utils/
+│   │   ├── __init__.py
+│   │   └── file_handler.py
+│   ├── TextCleaning/
+│   │   ├── __init__.py
+│   │   └── cleaner.py
+│   ├── Embedding_utils/
+│   │   ├── __init__.py
+│   │   └── embeddings.py
+│   ├── vectorutils/
+│   │   ├── __init__.py
+│   │   └── vector.py
+│   ├── Document_pipeline/
+│   │   ├── __init__.py
+│   │   └── document_pipeline.py
+│
+├── .env                              # For storing API keys and DB credentials
+├── requirements.txt                  # All Python dependencies
+├── setup.py                          # For building your .whl and .tar.gz files
+├── test_docchain.py                  # Optional: test script for package
+├── dist/                             # Build output directory
+│   ├── docchain-0.1.0-py3-none-any.whl
+│   └── docchain-0.1.0.tar.gz         # Added: source distribution archive
+
+## 8. **Test Your Package**
+  ``` 
+      bash
+      python test_docchain.py
+
+  ```
+
+
+ 

@@ -1,0 +1,165 @@
+Metadata-Version: 2.4
+Name: config_loader
+Version: 0.1.0
+Summary: A simple Python utility to load configuration from .env, YAML files
+Author: 64Squares
+Author-email: 64squares <64squares.email@example.com>
+License: MIT
+Requires-Python: >=3.7
+Description-Content-Type: text/markdown
+Requires-Dist: python-dotenv
+Requires-Dist: pyyaml
+Dynamic: author
+Dynamic: requires-python
+
+# ConfigLoader
+
+Package Name: config_loader
+
+`config_loader` is a simple, robust Python package for loading and managing environment-based configuration. It supports loading variables from both `.env` and `.yaml` files while keeping environment-specific settings clean and separate.
+
+This utility is ideal for backend applications, API services, or any Python-based systems that require clean and reliable environment configuration.
+
+What It Does
+
+Loads environment variables from a `.env` file  
+Parses and prints values from an environment-specific YAML configuration  
+Provides a unified `get()` method to access configuration values from `.env`  
+Supports separation of runtime config from static config  
+
+Key benefits include:
+
+Environment-based configuration loading  
+Safe `.env` parsing using `python-dotenv`  
+Lightweight single-class design  
+Support for YAML environments without merging  
+Easy access using `get()`  
+Supports production, development, staging, etc. via `APP_ENV`
+
+This package is ideal for developers building robust CLI apps, web services, and internal tools that need structured environment configuration.
+
+Dependencies
+
+Add the following to your `requirements.txt`:
+
+```
+python-dotenv
+pyyaml
+```
+
+Install with:
+
+```
+pip install -r requirements.txt
+```
+
+Environment Configuration
+
+Create a `.env` file in the root directory with the following content:
+
+```
+APP_ENV=production
+DEBUG=true
+DB_HOST=prod-db
+DB_PORT=5432
+API_KEY=prod-secret-key
+```
+
+Create a `defaults.yaml` file with environment-specific values:
+
+```yaml
+production:
+  DEBUG: false
+  DB_HOST: fallback-db
+  DB_PORT: 5433
+```
+
+Load it using:
+
+```python
+from config_loader import ConfigLoader
+
+loader = ConfigLoader(env_path=".env", yaml_path="defaults.yaml")
+loader.load_env()
+loader.load_yaml()
+```
+
+Core Features
+
+1. .env Loader
+
+Loads config into memory.
+
+```python
+loader.load_env()
+```
+
+2. YAML Loader
+
+Prints values for current environment (does not override).
+
+```python
+loader.load_yaml()
+```
+
+3. Get Method
+
+Access individual keys loaded from `.env`.
+
+```python
+loader.get("DB_HOST")
+```
+
+Example
+
+```python
+from config_loader import ConfigLoader
+
+loader = ConfigLoader(env_path=".env", yaml_path="defaults.yaml")
+loader.load_env()
+
+print("APP_ENV:", loader.get("APP_ENV"))
+print("DEBUG:", loader.get("DEBUG"))
+print("DB_HOST:", loader.get("DB_HOST"))
+print("DB_PORT:", loader.get("DB_PORT"))
+print("API_KEY:", loader.get("API_KEY"))
+
+loader.load_yaml()
+```
+
+Expected Output
+
+```
+APP_ENV: production
+DEBUG: True
+DB_HOST: prod-db
+DB_PORT: 5432
+API_KEY: prod-secret-key
+
+--- YAML Config ---
+DEBUG: False
+DB_HOST: fallback-db
+DB_PORT: 5433
+--- End YAML Config ---
+```
+
+Folder Structure
+
+```
+config_loader/
+├── config_loader.py         # Core logic in one file
+├── .env                     # Environment variables
+├── defaults.yaml            # Static config per environment
+├── test.py                 # Sample script
+└── README.md                # Documentation file
+```
+
+Summary
+
+The `config_loader` package provides:
+
+Environment-based config handling  
+Support for `.env` and `.yaml`  
+Clean output for runtime and static config  
+Safe boolean parsing  
+Simple, production-ready structure

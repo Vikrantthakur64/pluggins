@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Multi-endpoint API testing interface">
+    <title>API Endpoint Tester - FastAPI Interface</title>
+    
+    <style>
+        :root {
+            --primary-color: #007cba;
+            --primary-hover: #005a87;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+            --bg-light: #f5f5f5;
+            --border-color: #ddd;
+            --text-dark: #333;
+            --text-light: #666;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 2.5rem;
+        }
+
+        .config-section {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+
+        .config-section label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .config-section input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .endpoint {
+            border: 1px solid var(--border-color);
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .endpoint:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .endpoint h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .endpoint h3::before {
+            content: "🔌";
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: var(--text-light);
+        }
+
+        button.secondary:hover {
+            background: var(--text-dark);
+        }
+
+        .response {
+            background: var(--bg-light);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            border-left: 4px solid var(--primary-color);
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .response.visible {
+            display: block;
+        }
+
+        .response.success {
+            border-left-color: var(--success-color);
+            background: #d4edda;
+        }
+
+        .response.error {
+            border-left-color: var(--error-color);
+            background: #f8d7da;
+        }
+
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            margin: 0;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.online {
+            background: var(--success-color);
+            box-shadow: 0 0 10px var(--success-color);
+        }
+
+        .status-indicator.offline {
+            background: var(--error-color);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 API Endpoint Tester</h1>
+        
+        <!-- Configuration Section -->
+        <div class="config-section">
+            <label for="apiBase">
+                <span class="status-indicator" id="statusIndicator"></span>
+                API Base URL:
+            </label>
+            <input 
+                type="text" 
+                id="apiBase" 
+                value="http://localhost:8000"
+                placeholder="http://localhost:8000"
+            >
+        </div>
+
+        <!-- LLM Query Endpoint -->
+        <div class="endpoint">
+            <h3>LLM Query</h3>
+            <div class="form-group">
+                <label for="llmQuery">Question:</label>
+                <textarea 
+                    id="llmQuery" 
+                    placeholder="Enter your question here..."
+                    rows="3"
+                >What is the capital of France?</textarea>
+            </div>
+            <div class="form-group">
+                <label for="llmModel">Model (optional):</label>
+                <select id="llmModel">
+                    <option value="">Default</option>
+                    <option value="gpt-4">GPT-4</option>
+                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    <option value="claude-3">Claude 3</option>
+                    <option value="gemini-pro">Gemini Pro</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button onclick="testLLM()">Ask LLM</button>
+                <button class="secondary" onclick="listModels()">List Models</button>
+                <button class="secondary" onclick="getLLMStatus()">Check Status</button>
+            </div>
+            <div id="llmResponse" class="response"></div>
+        </div>
+
+        <!-- Document Upload Endpoint -->
+        <div class="endpoint">
+            <h3>Document Upload</h3>
+            <div class="form-group">
+                <label for="docFile">Select File:</label>
+                <input type="file" id="docFile" accept=".pdf,.txt,.docx,.doc,.xlsx,.csv,.json">
+            </div>
+            <div class="form-group">
+                <label for="docTags">Tags (comma-separated):</label>
+                <input 
+                    type="text" 
+                    id="docTags" 
+                    placeholder="e.g., report, quarterly, 2025"
+                >
+            </div>
+            <div class="button-group">
+                <button onclick="uploadDoc()">Upload Document</button>
+                <button class="secondary" onclick="listDocuments()">List Documents</button>
+            </div>
+            <div id="docResponse" class="response"></div>
+        </div>
+
+        <!-- Analytics Endpoint -->
+        <div class="endpoint">
+            <h3>Analytics & Health</h3>
+            <div class="form-group">
+                <label for="timeRange">Time Range:</label>
+                <select id="timeRange">
+                    <option value="1h">Last Hour</option>
+                    <option value="24h" selected>Last 24 Hours</option>
+                    <option value="7d">Last 7 Days</option>
+                    <option value="30d">Last 30 Days</option>
+                </select>
+            </div>
+            <div class="button-group">
+                <button onclick="getAnalytics()">Get Stats</button>
+                <button onclick="getDetailedAnalytics()">Detailed Stats</button>
+                <button class="secondary" onclick="healthCheck()">Health Check</button>
+                <button class="secondary" onclick="livenessCheck()">Liveness</button>
+            </div>
+            <div id="analyticsResponse" class="response"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Configuration
+        let API_BASE = 'http://localhost:8000';
+
+        // Update API base from input
+        document.getElementById('apiBase').addEventListener('change', (e) => {
+            API_BASE = e.target.value.replace(/\/$/, ''); // Remove trailing slash
+            checkAPIStatus();
+        });
+
+        // Utility Functions
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = `response visible ${isError ? 'error' : 'success'}`;
+            element.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+        }
+
+        function showLoading(buttonElement) {
+            const originalText = buttonElement.textContent;
+            buttonElement.disabled = true;
+            buttonElement.innerHTML = '<span class="loading"></span> Loading...';
+            return originalText;
+        }
+
+        function hideLoading(buttonElement, originalText) {
+            buttonElement.disabled = false;
+            buttonElement.textContent = originalText;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = type === 'error' ? '#f8d7da' : '#d4edda';
+            toast.style.color = type === 'error' ? '#721c24' : '#155724';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        async function makeRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: {
+                        ...options.headers,
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || `HTTP ${response.status}`);
+                }
+                
+                return { data, error: null };
+            } catch (error) {
+                return { data: null, error: error.message };
+            }
+        }
+
+        // API Status Check
+        async function checkAPIStatus() {
+            const indicator = document.getElementById('statusIndicator');
+            try {
+                const response = await fetch(`${API_BASE}/analytics/health`);
+                if (response.ok) {
+                    indicator.className = 'status-indicator online';
+                    showToast('API is online', 'success');
+                } else {
+                    indicator.className = 'status-indicator offline';
+                }
+            } catch {
+                indicator.className = 'status-indicator offline';
+            }
+        }
+
+        // LLM Functions
+        async function testLLM() {
+            const button = event.target;
+            const originalText = showLoading(button);
+            
+            const query = document.getElementById('llmQuery').value;
+            const model = document.getElementById('llmModel').value;
+            
+            if (!query.trim()) {
+                showResponse('llmResponse', { error: 'Query cannot be empty' }, true);
+                hideLoading(button, originalText);
+                return;
+            }
+
+            const { data, error } = await makeRequest(`${API_BASE}/llm/ask`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    query, 
+                    metadata: {},
+                    model: model || null,
+                    temperature: 0.7,
+                    max_tokens: 500
+                })
+            });
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('llmResponse', { error }, true);
+                showToast(error, 'error');
+            } else {
+                showResponse('llmResponse', data);
+                showToast('Query completed successfully');
+            }
+        }
+
+        async function listModels() {
+            const button = event.target;
+            const originalText = showLoading(button);
+
+            const { data, error } = await makeRequest(`${API_BASE}/llm/models`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('llmResponse', { error }, true);
+            } else {
+                showResponse('llmResponse', data);
+            }
+        }
+
+        async function getLLMStatus() {
+            const button = event.target;
+            const originalText = showLoading(button);
+
+            const { data, error } = await makeRequest(`${API_BASE}/llm/status`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('llmResponse', { error }, true);
+            } else {
+                showResponse('llmResponse', data);
+            }
+        }
+
+        // Document Functions
+        async function uploadDoc() {
+            const button = event.target;
+            const originalText = showLoading(button);
+            
+            const fileInput = document.getElementById('docFile');
+            const tagsInput = document.getElementById('docTags').value;
+            
+            if (!fileInput.files.length) {
+                showResponse('docResponse', { error: 'Please select a file' }, true);
+                hideLoading(button, originalText);
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            
+            // Add tags as query parameters
+            const tags = tagsInput.split(',').map(t => t.trim()).filter(t => t);
+            const queryParams = tags.length ? `?${tags.map(t => `tags=${encodeURIComponent(t)}`).join('&')}` : '';
+
+            try {
+                const response = await fetch(`${API_BASE}/documents/upload${queryParams}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                hideLoading(button, originalText);
+                
+                if (!response.ok) {
+                    showResponse('docResponse', { error: data.detail }, true);
+                    showToast(data.detail, 'error');
+                } else {
+                    showResponse('docResponse', data);
+                    showToast('Document uploaded successfully');
+                    fileInput.value = ''; // Clear input
+                }
+            } catch (error) {
+                hideLoading(button, originalText);
+                showResponse('docResponse', { error: error.message }, true);
+                showToast(error.message, 'error');
+            }
+        }
+
+        async function listDocuments() {
+            const button = event.target;
+            const originalText = showLoading(button);
+
+            const { data, error } = await makeRequest(`${API_BASE}/documents/list?page=1&page_size=10`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('docResponse', { error }, true);
+            } else {
+                showResponse('docResponse', data);
+            }
+        }
+
+        // Analytics Functions
+        async function getAnalytics() {
+            const button = event.target;
+            const originalText = showLoading(button);
+
+            const { data, error } = await makeRequest(`${API_BASE}/analytics/stats`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('analyticsResponse', { error }, true);
+            } else {
+                showResponse('analyticsResponse', data);
+            }
+        }
+
+        async function getDetailedAnalytics() {
+            const button = event.target;
+            const originalText = showLoading(button);
+            
+            const timeRange = document.getElementById('timeRange').value;
+
+            const { data, error } = await makeRequest(`${API_BASE}/analytics/stats/detailed?time_range=${timeRange}`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('analyticsResponse', { error }, true);
+            } else {
+                showResponse('analyticsResponse', data);
+            }
+        }
+
+        async function healthCheck() {
+            const button = event.target;
+            const originalText = showLoading(button);
+
+            const { data, error } = await makeRequest(`${API_BASE}/analytics/health`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('analyticsResponse', { error }, true);
+            } else {
+                showResponse('analyticsResponse', data);
+            }
+        }
+
+        async function livenessCheck() {
+            const button = event.target;
+            const originalText = showLoading(button);
+
+            const { data, error } = await makeRequest(`${API_BASE}/analytics/health/live`);
+
+            hideLoading(button, originalText);
+            
+            if (error) {
+                showResponse('analyticsResponse', { error }, true);
+            } else {
+                showResponse('analyticsResponse', data);
+            }
+        }
+
+        // Initialize
+        checkAPIStatus();
+        
+        // Check API status every 30 seconds
+        setInterval(checkAPIStatus, 30000);
+    </script>
+</body>
+</html>
